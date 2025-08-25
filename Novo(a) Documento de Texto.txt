@@ -1,0 +1,4 @@
+<div class="center-node" onclick="showPage('ubs-principal')">
+                    <div class="icon" style="background-image: url('./imagens/ubs-central.png')"></div>
+                    <div class="tooltip">UBS - Unidade Básica de Saúde</div>
+                </div>

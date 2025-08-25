@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UBS - Unidade Básica de Saúde</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f1f8e9 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* PÁGINAS */
+        .page {
+            min-height: 100vh;
+            width: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f1f8e9 100%);
+        }
+
+        .page.active {
+            opacity: 1;
+            visibility: visible;
+            position: relative;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            position: relative;
+            padding: 20px;
+        }
+
+        .mind-map {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            max-width: 90vw;
+            max-height: 90vh;
+        }
+
+        .center-node {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(145deg, #2196f3, #1976d2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 32px rgba(33, 150, 243, 0.3);
+            animation: pulse 2s infinite;
+            z-index: 10;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .center-node:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 12px 40px rgba(33, 150, 243, 0.4);
+        }
+
+        .center-node .icon {
+            font-size: 48px;
+            color: white;
+            width: 60px;
+            height: 60px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .topic-node {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .topic-node:hover {
+            transform: scale(1.2);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .topic-node .icon {
+            font-size: 32px;
+            color: white;
+            width: 40px;
+            height: 40px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tooltip {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .topic-node:hover .tooltip,
+        .center-node:hover .tooltip {
+            opacity: 1;
+        }
+
+        /* Posicionamento dos nós */
+        .node-estrutura {
+            top: 10%;
+            left: 20%;
+            background: linear-gradient(145deg, #4caf50, #388e3c);
+            animation-delay: 0.5s;
+        }
+
+        .node-profissionais {
+            top: 10%;
+            right: 20%;
+            background: linear-gradient(145deg, #ff9800, #f57c00);
+            animation-delay: 1s;
+        }
+
+        .node-servicos {
+            bottom: 10%;
+            left: 20%;
+            background: linear-gradient(145deg, #9c27b0, #7b1fa2);
+            animation-delay: 1.5s;
+        }
+
+        .node-importancia {
+            bottom: 10%;
+            right: 20%;
+            background: linear-gradient(145deg, #f44336, #d32f2f);
+            animation-delay: 2s;
+        }
+
+        .node-prevencao {
+            top: 50%;
+            left: 5%;
+            background: linear-gradient(145deg, #00bcd4, #0097a7);
+            animation-delay: 2.5s;
+        }
+
+        /* Linhas conectoras */
+        .connector {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(33, 150, 243, 0.6), rgba(33, 150, 243, 0.2));
+            transform-origin: left center;
+            animation: drawLine 1s ease-out forwards;
+            opacity: 0;
+        }
+
+        .connector-1 {
+            top: 35%;
+            left: 50%;
+            width: 150px;
+            transform: rotate(-45deg);
+            animation-delay: 0.8s;
+        }
+
+        .connector-2 {
+            top: 35%;
+            right: 50%;
+            width: 150px;
+            transform: rotate(45deg);
+            animation-delay: 1.3s;
+        }
+
+        .connector-3 {
+            bottom: 35%;
+            left: 50%;
+            width: 150px;
+            transform: rotate(45deg);
+            animation-delay: 1.8s;
+        }
+
+        .connector-4 {
+            bottom: 35%;
+            right: 50%;
+            width: 150px;
+            transform: rotate(-45deg);
+            animation-delay: 2.3s;
+        }
+
+        .connector-5 {
+            top: 50%;
+            left: 25%;
+            width: 120px;
+            animation-delay: 2.8s;
+        }
+
+        .header {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 5;
+        }
+
+        .header h1 {
+            color: #1976d2;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+            animation: fadeInUp 1s ease-out 0.5s both;
+        }
+
+        /* PÁGINAS INTERNAS */
+        .page-header {
+            background: linear-gradient(135deg, #2196f3, #1976d2);
+            color: white;
+            padding: 60px 0 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="rgba(255,255,255,0.1)"/></svg>') repeat;
+            animation: float 10s linear infinite;
+        }
+
+        .page-header h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .page-header .icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .page-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            animation: slideUp 0.8s ease-out 0.3s both;
+        }
+
+        .content-card h2 {
+            color: #1976d2;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .content-card p {
+            line-height: 1.6;
+            color: #555;
+            font-size: 1.1em;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(145deg, #4caf50, #388e3c);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(76, 175, 80, 0.3);
+            text-decoration: none;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(76, 175, 80, 0.4);
+        }
+
+        /* GALERIA DE IMAGENS */
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+            animation: slideUp 0.8s ease-out 0.3s both;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            background: white;
+            aspect-ratio: 1;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .gallery-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover .gallery-image {
+            transform: scale(1.1);
+        }
+
+        .image-placeholder::before {
+            content: '📷';
+            font-size: 48px;
+            color: #ccc;
+            position: absolute;
+            z-index: 1;
+        }
+
+        .image-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+            color: white;
+            padding: 20px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover .image-overlay {
+            transform: translateY(0);
+        }
+
+        .image-overlay h3 {
+            margin: 0;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        /* Responsivo para galeria */
+        @media (max-width: 768px) {
+            .image-gallery {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        /* Animações */
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.05); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes drawLine {
+            0% { width: 0; opacity: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsivo */
+        @media (max-width: 768px) {
+            .mind-map {
+                width: 100%;
+                height: 500px;
+            }
+
+            .center-node {
+                width: 100px;
+                height: 100px;
+            }
+
+            .center-node .icon {
+                font-size: 40px;
+            }
+
+            .topic-node {
+                width: 60px;
+                height: 60px;
+            }
+
+            .topic-node .icon {
+                font-size: 24px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .page-header h1 {
+                font-size: 2.2em;
+            }
+
+            .content-card {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Página Principal - Mapa Mental -->
+    <div id="home" class="page active">
+        <div class="header">
+            <h1>UBS - Unidade Básica de Saúde</h1>
+            <p>Clique nos ícones para explorar os tópicos</p>
+        </div>
+
+        <div class="container">
+            <div class="mind-map">
+                <!-- Nó Central -->
+                <div class="center-node" onclick="showPage('ubs-principal')">
+                    <div class="icon" style="background-image: url('./imagens/ubs.png')"></div>
+                    <div class="tooltip">UBS - Unidade Básica de Saúde</div>
+                </div>
+
+                <!-- Linhas Conectoras -->
+                <div class="connector connector-1"></div>
+                <div class="connector connector-2"></div>
+                <div class="connector connector-3"></div>
+                <div class="connector connector-4"></div>
+                <div class="connector connector-5"></div>
+
+                <!-- Nós dos Tópicos -->
+                <div class="topic-node node-estrutura" onclick="showPage('estrutura')">
+                    <div class="icon" style="background-image: url('./imagens/principios.png')"></div>
+                    <div class="tooltip">Princípios</div>
+                </div>
+
+                 <div class="topic-node node-profissionais" onclick="showPage('profissionais')">
+                    <div class="icon" style="background-image: url('./imagens/desafios.png')"></div>
+                    <div class="tooltip">Desafios Atuais</div>
+                </div>
+
+                <div class="topic-node node-servicos" onclick="showPage('servicos')">
+                    <div class="icon" style="background-image: url('./imagens/profissionais.png')"></div>
+                    <div class="tooltip">Profissionais</div>
+                </div>
+
+                <div class="topic-node node-importancia" onclick="showPage('importancia')">
+                    <div class="icon" style="background-image: url('./imagens/covid-19.png')"></div>
+                    <div class="tooltip">UBS E PANDEMIA</div>
+                </div>
+
+                <div class="topic-node node-prevencao" onclick="showPage('prevencao')">
+                    <div class="icon" style="background-image: url('./imagens/ESF.png')"></div>
+                    <div class="tooltip">Estratégia Saúde da Família(ESF)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Página UBS Principal -->
+    <div id="ubs-principal" class="page">
+        <div class="page-header">
+            <div class="icon">🏥</div>
+            <h1>UBS - Unidade Básica de Saúde</h1>
+        </div>
+        <div class="page-content">
+            <div class="image-gallery">
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/fachada.jpg" alt="Consultório Médico" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Estrutura</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/atencaoprimaria.jpg" alt="Recepção" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Atenção Primária</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/idoso.jpg" alt="Farmácia Básica" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Atendimento ao Idoso</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/multiprofissionais.jpg" alt="Sala de Vacinação" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Multiprofissionais</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="back-button" onclick="showPage('home')">
+                <span>←</span> Voltar ao Mapa
+            </button>
+        </div>
+    </div>
+
+    <!-- Página Estrutura -->
+    <div id="estrutura" class="page">
+        <div class="page-header">
+            <div class="icon"></div>
+            <h1>Princípios</h1>
+        </div>
+        <div class="page-content">
+            <div class="image-gallery">
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/Equidade.jpg" alt="Consultório Médico" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Equidade</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/Universalidade.jpg" alt="Recepção" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Universalidade</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/participacaosocial.jpg" alt="Farmácia Básica" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Participação Social</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/Integralidade.jpg" alt="Sala de Vacinação" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Integralidade</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="back-button" onclick="showPage('home')">
+                <span>←</span> Voltar ao Mapa
+            </button>
+        </div>
+    </div>
+
+    <!-- Página Profissionais -->
+    <div id="profissionais" class="page">
+        <div class="page-header">
+            <div class="icon">🎯</div>
+            <h1>Desafios Atuais</h1>
+        </div>
+        <div class="page-content">
+            <div class="image-gallery">
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/lotacao.jpg" alt="Médico da Família" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Superlotação</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/precariedade.jpg" alt="Enfermeiro" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Precariedade</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/faltaderemedio.jpg" alt="Dentista" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Falta de Insumos</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/atendimento.jpg" alt="Agente Comunitário" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Regiões Carentes</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="back-button" onclick="showPage('home')">
+                <span>←</span> Voltar ao Mapa
+            </button>
+        </div>
+    </div>
+
+    <!-- Página Serviços -->
+    <div id="servicos" class="page">
+        <div class="page-header">
+            <div class="icon">⚕️</div>
+            <h1>Profissionais</h1>
+        </div>
+        <div class="page-content">
+            <div class="image-gallery">
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/medico.jpg" alt="Consulta Médica" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Médico</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/enfermeira.jpeg" alt="Serviços de Enfermagem" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Enfermeiro</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/dentista.jpg" alt="Exames Básicos" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Dentista</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/agente.jpg" alt="Dispensação de Medicamentos" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Agente de Saúde</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="back-button" onclick="showPage('home')">
+                <span>←</span> Voltar ao Mapa
+            </button>
+        </div>
+    </div>
+
+    <!-- Página Importância -->
+    <div id="importancia" class="page">
+        <div class="page-header">
+            <div class="icon"></div>
+            <h1>UBS E PANDEMIA</h1>
+        </div>
+        <div class="page-content">
+            <div class="image-gallery">
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/vacinacao.jpg" alt="Atendimento à Comunidade" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Papel fundamental na vacinação em massa</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/teste.jpg" alt="Cuidado das Famílias" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Testagem Rápida</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/atendimentoleve.jpg" alt="Atenção aos Idosos" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Atendimento a casos leves</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/servicosnapandemia.jpg" alt="Cuidado Infantil" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Continuidade de outros serviços mesmo na pandemia</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="back-button" onclick="showPage('home')">
+                <span>←</span> Voltar ao Mapa
+            </button>
+        </div>
+    </div>
+
+    <!-- Página Prevenção -->
+    <div id="prevencao" class="page">
+        <div class="page-header">
+            <div class="icon">🛡️</div>
+            <h1>Estratégia Saúde da Família(ESF)</h1>
+        </div>
+        <div class="page-content">
+            <div class="image-gallery">
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/visita.jpg" alt="Campanhas de Vacinação" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Visita a Residência</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/primeirainfancia.jpg" alt="Educação em Saúde" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Primeira Infância</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/palestraeducativa.jpg" alt="Atividade Física" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Palestra Educativa</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <div class="image-placeholder">
+                        <img src="./imagens/mapadeubs.jpg" alt="Orientação Alimentar" class="gallery-image">
+                        <div class="image-overlay">
+                            <h3>Mapa de UBS no Piauí</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="back-button" onclick="showPage('home')">
+                <span>←</span> Voltar ao Mapa
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function showPage(pageId) {
+            console.log('Tentando mostrar página:', pageId); // Debug
+
+            // Remove active de todas as páginas
+            const allPages = document.querySelectorAll('.page');
+            allPages.forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // Adiciona active na página selecionada
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+                console.log('Página ativada:', pageId); // Debug
+            } else {
+                console.log('Página não encontrada:', pageId); // Debug
+            }
+
+            // Scroll para o topo
+            window.scrollTo(0, 0);
+        }
+
+        // Debug - lista todas as páginas disponíveis
+        document.addEventListener('DOMContentLoaded', function() {
+            const pages = document.querySelectorAll('.page');
+            console.log('Páginas encontradas:');
+            pages.forEach(page => {
+                console.log('- ID:', page.id);
+            });
+        });
+
+        // Adiciona efeito de partículas no background
+        function createParticles() {
+            const container = document.body;
+            
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'fixed';
+                particle.style.width = '4px';
+                particle.style.height = '4px';
+                particle.style.backgroundColor = 'rgba(33, 150, 243, 0.1)';
+                particle.style.borderRadius = '50%';
+                particle.style.pointerEvents = 'none';
+                particle.style.zIndex = '1';
+                
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.top = Math.random() * 100 + 'vh';
+                
+                particle.style.animation = `float ${3 + Math.random() * 4}s ease-in-out infinite`;
+                particle.style.animationDelay = Math.random() * 2 + 's';
+                
+                container.appendChild(particle);
+            }
+        }
+
+        // Inicializa as partículas quando a página carrega
+        window.addEventListener('load', createParticles);
+
+        // Adiciona efeito de hover nos nós do mapa mental
+        document.addEventListener('DOMContentLoaded', function() {
+            const nodes = document.querySelectorAll('.topic-node');
+            
+            nodes.forEach(node => {
+                node.addEventListener('mouseenter', function() {
+                    this.style.animationPlayState = 'paused';
+                });
+                
+                node.addEventListener('mouseleave', function() {
+                    this.style.animationPlayState = 'running';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
